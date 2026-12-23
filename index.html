@@ -101,9 +101,23 @@ input,select{padding:9px 10px;border:2px solid #c5dbe5;border-radius:10px;backgr
 .scene{max-width:none;width:100%;margin:0;aspect-ratio:auto;height:calc(100vh - 62px);min-height:380px;border-radius:0}
 .bgp{background-size:cover;background-position:50% 50%}
 .b1{left:25%;top:72%}.b3{left:75%;top:30%}.b2{left:50%;top:86%}
-body.vref .card{background:#ffffffee}
 .ov .tq.L{left:2%}.ov .tq.R{right:2%}.ov .tq{width:34%}
 @media(max-width:640px){.b1{left:50%;top:20%}.b3{left:50%;top:62%}.b2{left:50%;top:84%}.scene{height:calc(100vh - 70px)}}
+
+.rc{position:relative;min-height:calc(100vh - 150px);overflow:hidden}
+.rcbg{position:absolute;inset:0;z-index:0}.rcbg svg{width:100%;height:100%;display:block}
+.rcwm{position:absolute;left:50%;top:34%;width:13vw;height:13vw;margin:-6.5vw 0 0 -6.5vw;background:#fff;border-radius:50%;padding:.6vw;object-fit:contain;animation:giro 5s linear infinite;z-index:1;opacity:.95}
+.rcin{position:relative;z-index:2;padding:10px;max-width:1700px;margin:0 auto}
+.rcin .card{background:#ffffffeb}.rcin .card.sel{padding:6px 10px}.rcin .pistas .btn{padding:8px;font-size:18px}
+.rcin .card.rcg{background:transparent;box-shadow:none}
+.rinfo{background:#0f2a3acc;color:#fff!important;opacity:1!important;border-radius:999px;display:inline-block;padding:3px 14px;font-size:14px!important}
+.rcgame{display:grid;grid-template-columns:1fr 1fr;gap:16vw;margin-top:8px}
+.rcol{text-align:center}
+.rname{display:inline-block;background:#0f2a3add;color:#fff;border-radius:14px;padding:6px 14px;font-size:clamp(20px,2.8vw,34px);font-weight:900}
+.rpts{font-size:clamp(90px,15vw,210px);font-weight:900;color:#fff;text-shadow:0 5px 14px #000b;line-height:1.05}
+.rbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rbtns .btn{padding:18px 0;font-size:28px;box-shadow:0 3px 8px #0006}
+
+.ov .sco2{top:60%}
 
 </style></head><body><div id="app"></div>
 <script>/*!
@@ -411,7 +425,7 @@ function top(){
   if(fin)A.appendChild(h('div',{'class':'fin'},['🏁 Torneo terminado · '+S.matches.length+' partidos · '+S.pulsa+' rondas'+(S.slotT?' · última ronda a las '+new Date(S.slotT).toTimeString().slice(0,5):'')]))}
  return A}
 function render(){
- var app=$('app');app.innerHTML='';document.body.className=view==='ref'?'vref':'';document.body.style.background=view==='ref'?'url('+PISTA+') center/cover fixed no-repeat':'';app.appendChild(top());
+ var app=$('app');app.innerHTML='';document.body.className=view==='ref'?'vref':'';app.appendChild(top());
  if(view==='home')home(app);else if(view==='org')org(app);else if(view==='ref')ref(app);else tablet(app)}
 function crowd(W,Hh,rows,cols,seed,top){
  var r=seed,pal=['#e84393','#f1c40f','#2ecc71','#9b59b6','#ecf0f1','#e67e22','#1eabd1','#e74c3c','#34495e'],sk=['#f2c9a0','#c68e5a','#8d5a33','#e8b88a'],o='',i,j;
@@ -602,21 +616,21 @@ function revisar(L,desde){
 /* --- árbitro --- */
 function curMatch(court){return T3.courtQueue(S.matches,court)[0]}
 function ref(app){
- var w=h('div',{'class':'wrap'});app.appendChild(w);
+ var rc=h('div',{'class':'rc'});var bg=h('div',{'class':'rcbg'});bg.innerHTML=canchaSvg();rc.appendChild(bg);var w=h('div',{'class':'rcin'});rc.appendChild(w);app.appendChild(rc);
  if(!S.matches.length){w.appendChild(h('div',{'class':'card'},['No hay partidos. El organizador debe crear los cruces (Organizador → Equipos).']));return}
- w.appendChild(h('div',{'class':'card'},[h('b',{},['Toca tu pista']),h('div',{'class':'pistas'},S.cfg.courts.map(function(c){return h('button',{'class':'btn'+(pista===c.n?'':' o'),on:{click:function(){pista=c.n;render()}}},[''+c.n])}))]));
+ w.appendChild(h('div',{'class':'card sel'},[h('b',{},['Toca tu pista']),h('div',{'class':'pistas'},S.cfg.courts.map(function(c){return h('button',{'class':'btn'+(pista===c.n?'':' o'),on:{click:function(){pista=c.n;render()}}},[''+c.n])}))]));
  var q=T3.courtQueue(S.matches,pista),m=q[0];
  if(!m){w.appendChild(h('div',{'class':'card mt'},[h('h2',{},['No quedan partidos en la pista '+pista+' 🎉'])]));return}
- var c=h('div',{'class':'card mt'});w.appendChild(c);
- c.appendChild(h('div',{'class':'muted'},[catName(m.cat)+' · '+kindName(m)+' · '+T3.fmt(startOf(m))+' · Pista '+m.court]));
+ var c=h('div',{'class':'card mt'+(m.st==='jug'&&m.a!=null&&!(MODE==='real'&&m.slot>S.slot)?' rcg':'')});w.appendChild(c);
+ c.appendChild(h('div',{'class':'muted rinfo'},[catName(m.cat)+' · '+kindName(m)+' · '+T3.fmt(startOf(m))+' · Pista '+m.court]));
  if(m.a==null){c.appendChild(h('h3',{},['Este partido aún no tiene equipos. Esperando a que acaben los anteriores.']))}
  else if(MODE==='real'&&m.slot>S.slot){c.appendChild(h('h3',{},['Todavía no toca. Espera a que el responsable empiece la ronda.']));c.appendChild(h('div',{'class':'eq'},[tn(m.a)+' – '+tn(m.b)]))}
  else if(m.st==='pend'){c.appendChild(h('div',{'class':'eq'},[tn(m.a)]));c.appendChild(h('div',{},['contra']));c.appendChild(h('div',{'class':'eq'},[tn(m.b)]));
   c.appendChild(h('button',{'class':'btn g',style:'width:100%;margin-top:12px;padding:20px;font-size:22px',on:{click:function(){m.st='jug';m.tReal=Date.now();m.sa=0;m.sb=0;m.ev=[];save();render()}}},['▶ Empezar partido']))}
  else{
- var sc=h('div',{'class':'sc'});
- ['a','b'].forEach(function(s){var col=h('div',{'class':'col'},[h('div',{'class':'eq'},[tn(m[s])]),h('div',{'class':'pts',id:'p'+s},[''+m['s'+s]]),
-  h('div',{'class':'pl'},[1,2,3].map(function(n){return h('button',{'class':'btn',on:{click:function(){pts(m,s,n);render()}}},['+'+n])}))]);sc.appendChild(col)});
+ var sc=h('div',{'class':'rcgame'});
+ ['a','b'].forEach(function(s){sc.appendChild(h('div',{'class':'rcol'},[h('div',{'class':'rname'},[tn(m[s])]),h('div',{'class':'rpts',id:'p'+s},[''+m['s'+s]]),
+  h('div',{'class':'rbtns'},[1,2,3].map(function(n){return h('button',{'class':'btn',on:{click:function(){pts(m,s,n);render()}}},['+'+n])}))]))});
  c.appendChild(sc);
  c.appendChild(h('div',{'class':'row',style:'justify-content:center;margin-top:10px'},[h('button',{'class':'btn o',on:{click:function(){undo(m);render()}}},['↩ Deshacer último punto']),
   h('button',{'class':'btn r',on:{click:function(){if(m.sa===m.sb){shoot(m)}else if(confirm('¿Terminar el partido con '+m.sa+' – '+m.sb+'?')){terminar(m,m.sa>m.sb?'a':'b');render()}}}},['⏹ Terminar partido'])]))}
@@ -644,7 +658,7 @@ function tablet(app){
   var nxt=q.filter(function(m){return m.slot>S.slot&&m.st!=='fin'})[0];
   var card=h('div',{'class':'pc'});
   card.appendChild(h('div',{'class':'ph'},[h('b',{},['Pista '+c.n]),cur?h('span',{'class':'chip',style:'background:'+catColor(cur.cat)},[catName(cur.cat)]):null]));
-  var box=h('div',{'class':'cbox'});box.innerHTML=COURT;box.appendChild(h('img',{src:LOGO,'class':'wm',alt:''}));var ov=h('div',{'class':'ov'});box.appendChild(ov);
+  var box=h('div',{'class':'cbox'});box.innerHTML=COURT;var ov=h('div',{'class':'ov'});box.appendChild(ov);
   function eq(t,cl,side){return h('div',{'class':'tq '+side+' '+(cl||'')},[t])}
   function lb(t,c){return h('div',{'class':'lbl top '+(c||'')},[t])}
   function sc(t){return h('div',{'class':'sco2'},[t])}
