@@ -119,6 +119,11 @@ input,select{padding:9px 10px;border:2px solid #c5dbe5;border-radius:10px;backgr
 
 .ov .sco2{top:60%}
 
+.inst{background:#ffc83d;color:#0f2a3a;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:15px}
+.inst .fl{font-size:17px}
+.instm{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.instc{background:#fff;color:#0f2a3a;border-radius:16px;padding:18px 20px;max-width:420px;max-height:90vh;overflow:auto}
+.instc h2{margin:0 0 8px;font-size:19px}.instc li{margin:6px 0}
 </style></head><body><div id="app"></div>
 <script>/*!
 
@@ -400,10 +405,25 @@ function entrarSim(){
 function salirSim(){MODE='real';S=REALS||load()||nuevoS();REALS=null;view='home';render()}
 /* ---------- pantallas ---------- */
 function nRondas(){var m=0;S.matches.forEach(function(x){if(x.slot>m)m=x.slot});return m+1}
+var _inst=null,_puesta=false;
+function instalada(){return _puesta||!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_inst=e});
+window.addEventListener('appinstalled',function(){_puesta=true;_inst=null;var b=document.getElementById('bInst');if(b)b.remove()});
+function instalar(){
+ if(_inst){var p=_inst;_inst=null;p.prompt();return}
+ var u=navigator.userAgent||'',ios=/iPad|iPhone|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(u);
+ var pasos=ios?['Abre esta página en Safari.','Pulsa el botón Compartir (el cuadrado con una flecha hacia arriba).','Elige «Añadir a pantalla de inicio» y pulsa «Añadir».']:and?['Abre esta página en Chrome.','Pulsa el menú de los tres puntos, arriba a la derecha.','Elige «Instalar aplicación» o «Añadir a pantalla de inicio» y confirma.']:['En Chrome o Edge, pulsa el icono de instalar de la barra de direcciones.','Si no lo ves, abre el menú del navegador y elige «Instalar».'];
+ var f=document.createElement('div');f.className='instm';
+ var c=document.createElement('div');c.className='instc';
+ var t=document.createElement('h2');t.textContent='Instalar el Torneo 3x3';c.appendChild(t);
+ var o=document.createElement('ol');pasos.forEach(function(x){var li=document.createElement('li');li.textContent=x;o.appendChild(li)});c.appendChild(o);
+ var k=document.createElement('button');k.type='button';k.className='btn';k.textContent='Entendido';k.onclick=function(){f.remove()};c.appendChild(k);
+ f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v1.2'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v1.3'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
+ if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
  var fin=acabado();
  if(MODE==='sim'){
