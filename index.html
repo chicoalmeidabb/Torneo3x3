@@ -124,6 +124,35 @@ input,select{padding:9px 10px;border:2px solid #c5dbe5;border-radius:10px;backgr
 .instm{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
 .instc{background:#fff;color:#0f2a3a;border-radius:16px;padding:18px 20px;max-width:420px;max-height:90vh;overflow:auto}
 .instc h2{margin:0 0 8px;font-size:19px}.instc li{margin:6px 0}
+.cell.fin{color:#12303f;font-weight:400;font-size:12.5px;padding:5px 6px}
+.cell.fin .nom{color:#b3121b;font-weight:800}
+.cell.fin .ok{font-size:16px;font-weight:800}
+.b4{left:21%;top:34%}
+@media(max-width:640px){.b4{left:50%;top:30.5%}}
+.big{position:fixed;inset:0;z-index:50;background:#0b2b40;color:#fff;display:flex;flex-direction:column;gap:.8vh;padding:1vh .8vw}
+.bbar{display:flex;align-items:center;gap:1vw;font-weight:900;font-size:min(2.2vw,3.6vh)}
+.bbar .sp{flex:1}
+.bbar button{font:700 min(1.3vw,2.2vh) sans-serif;background:#fff;color:#0b2b40;border:0;border-radius:8px;padding:.6vh .9vw}
+.brow,.bhead{display:grid;gap:.5vw}
+.bhead div{text-align:center;font-weight:900;font-size:min(1.6vw,2.8vh);background:#1eabd1;border-radius:8px;padding:.4vh 0}
+.bsec{font-weight:900;font-size:min(1.6vw,2.8vh);color:#ffd45c;text-transform:uppercase}
+.brow{flex:1;min-height:0}
+.bcel{background:#fff;color:#12303f;border-radius:10px;border-left:.6vw solid #888;padding:.5vh .5vw;display:flex;flex-direction:column;justify-content:center;gap:.4vh;overflow:hidden;min-width:0}
+.bcel small{font-weight:700;opacity:.7;font-size:min(1vw,1.8vh)}
+.bcel div{display:flex;align-items:center;gap:.4vw;font-weight:800;font-size:min(1.35vw,2.5vh);line-height:1.15}
+.bcel div span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bcel.fin div{color:#b3121b;font-weight:900}
+.bcel.fin div b{font-size:min(2vw,3.4vh);color:#12303f}
+.bcel.now{background:#fff3cd}
+.bclas{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8vw}
+.btab{background:#fff;color:#12303f;border-radius:12px;padding:1vh .6vw;overflow:hidden;min-width:0;align-self:start}
+.btab h3{margin:0 0 .8vh;color:#fff;border-radius:8px;text-align:center;padding:.6vh 0;font-size:min(1.7vw,3vh)}
+.btab table{width:100%;border-collapse:collapse;font-weight:800}
+.btab th{font-size:min(1vw,1.8vh);opacity:.65;padding:0 .2vw}
+.btab td{font-size:inherit;padding:1.3vh .25vw;border-top:1px solid #d5e2e8;text-align:center;line-height:1.15}
+.btab .l{text-align:left}
+.btab tr.q{background:#e5f6ea}
+.bcel.none{background:#ffffff14;border-left-color:transparent}
 </style></head><body><div id="app"></div>
 <script>/*!
 
@@ -421,7 +450,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v1.4'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v1.5'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
@@ -445,7 +474,7 @@ function top(){
   if(fin)A.appendChild(h('div',{'class':'fin'},['🏁 Torneo terminado · '+S.matches.length+' partidos · '+S.pulsa+' rondas'+(S.slotT?' · última ronda a las '+new Date(S.slotT).toTimeString().slice(0,5):'')]))}
  return A}
 function render(){
- var app=$('app');app.innerHTML='';document.body.className=view==='ref'?'vref':'';app.appendChild(top());
+ var app=$('app');app.innerHTML='';document.body.className=view==='ref'?'vref':'';if(view==='big'){grande(app);return}app.appendChild(top());
  if(view==='home')home(app);else if(view==='org')org(app);else if(view==='ref')ref(app);else tablet(app)}
 function crowd(W,Hh,rows,cols,seed,top){
  var r=seed,pal=['#e84393','#f1c40f','#2ecc71','#9b59b6','#ecf0f1','#e67e22','#1eabd1','#e74c3c','#34495e'],sk=['#f2c9a0','#c68e5a','#8d5a33','#e8b88a'],o='',i,j;
@@ -496,6 +525,41 @@ function entrar(destino){
  fetch(API+'?action=torneoLeer&ver=').then(function(r){return r.json()}).then(function(r){
   if(!r.ok)throw 0;ver=r.ver;if(r.data){var d=r.data;if(!d.slotT)d.slotT=0;S=d;fixCfg();try{localStorage.setItem(keyM(),JSON.stringify(S))}catch(e){}}
   pedir(true)}).catch(function(){pedir(false)})}
+/* pantalla grande: solo mirar, sin clave */
+var luz=null;
+function despierta(){if(view==='big'&&!luz&&navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){luz=l;l.addEventListener('release',function(){luz=null})}).catch(function(){})}
+document.addEventListener('visibilitychange',despierta);
+function completa(){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e)}}
+function salirGrande(){if(document.fullscreenElement||document.webkitFullscreenElement)completa();if(luz){luz.release();luz=null}view='home';render()}
+var lamina=0,laminaT=0,T_PART=30000,T_CLAS=15000;
+function catsConRes(){return S.cfg.cats.filter(function(c){return S.matches.some(function(m){return m.cat===c.id&&m.kind==='grupo'&&m.st==='fin'})})}
+function nLaminas(){return 1+Math.ceil(catsConRes().length/3)}
+setInterval(function(){if(view!=='big')return;var n=nLaminas();if(Date.now()-laminaT<(lamina===0?T_PART:T_CLAS))return;laminaT=Date.now();if(n>1||lamina){lamina=(lamina+1)%n;render()}},1000);
+function tablaClas(B){
+ var cs=catsConRes(),g=h('div',{'class':'bclas'});
+ B.appendChild(h('div',{'class':'bsec'},['Clasificación'+(nLaminas()>2?' · '+lamina+' de '+(nLaminas()-1):'')]));B.appendChild(g);
+ cs.slice((lamina-1)*3,lamina*3).forEach(function(c){var L=T3.standings(S.cfg,S.teams,S.matches,c.id);
+  var t=h('table',{style:'font-size:min(1.5vw,'+Math.min(3.4,34/Math.max(1,L.length))+'vh)'},[h('tr',{},['#','Equipo','PJ','G','P','Dif'].map(function(x,i){return h('th',{'class':i===1?'l':''},[x])}))]);
+  L.forEach(function(r,i){t.appendChild(h('tr',{'class':i<4&&S.cfg.semis>=4?'q':''},[h('td',{},[''+(i+1)]),h('td',{'class':'l'},[tn(r.id)]),h('td',{},[''+r.pj]),h('td',{},[''+r.g]),h('td',{},[''+r.p]),h('td',{},[(r.dif>0?'+':'')+r.dif])]))});
+  g.appendChild(h('div',{'class':'btab'},[h('h3',{style:'background:'+catColor(c.id)},[c.nombre]),t]))})}
+function grande(app){
+ var B=h('div',{'class':'big'});app.appendChild(B);
+ B.appendChild(h('div',{'class':'bbar'},[h('span',{},[S.cfg.nombre]),h('span',{'class':'sp'}),h('span',{id:'clk'},[clock()]),h('button',{type:'button',on:{click:completa}},['⛶ Pantalla completa']),h('button',{type:'button',on:{click:salirGrande}},['✕ Salir'])]));
+ despierta();
+ if(!S.matches.length){B.appendChild(h('div',{'class':'bsec'},['Todavía no hay partidos']));return}
+ if(lamina>=nLaminas())lamina=0;
+ if(lamina){tablaClas(B);return}
+ var cols='grid-template-columns:repeat('+S.cfg.courts.length+',minmax(0,1fr))',k=S.slot,n=nRondas();
+ var filas=k<0?[[0,'Primera ronda'],[1,'Después'],[2,''],[3,'']]:[[k-1,'Resultados de la ronda anterior'],[k,'Jugando ahora'],[k+1,'Siguiente'],[k+2,'Después']];
+ B.appendChild(h('div',{'class':'bhead',style:cols},S.cfg.courts.map(function(c){return h('div',{},['Pista '+c.n])})));
+ filas.forEach(function(f){var sl=f[0];if(sl<0||sl>=n)return;
+  if(f[1])B.appendChild(h('div',{'class':'bsec'},[f[1]+' · '+T3.fmt(T3.toMin(S.cfg.start)+sl*S.cfg.slotMin)]));
+  B.appendChild(h('div',{'class':'brow',style:cols},S.cfg.courts.map(function(c){
+   var m=S.matches.filter(function(x){return x.slot===sl&&x.court===c.n})[0];
+   if(!m)return h('div',{'class':'bcel none'},[]);
+   var fin=m.st==='fin';
+   function eq(id,pts){return h('div',{},[h('span',{},[tn(id)]),fin?h('b',{},[''+pts]):null])}
+   return h('div',{'class':'bcel'+(fin?' fin':sl===k?' now':''),style:'border-left-color:'+catColor(m.cat)},[h('small',{},[catName(m.cat)+' · '+kindName(m)]),eq(m.a,m.sa),eq(m.b,m.sb)])})))})}
 function home(app){
  var d=h('div',{'class':'scene'});
  d.appendChild(h('div',{'class':'bgp',style:'background-image:url('+PISTA+')'}));
@@ -505,6 +569,7 @@ function home(app){
  d.appendChild(bt('b1','🗂','Organizador','Equipos, cruces, horario, clasificaciones','#1eabd1',function(){entrar('org')}));
  d.appendChild(bt('b2','📱','Árbitro de pista','Marcador del partido en el móvil','#2e9e5b',function(){view='ref';render()}));
  d.appendChild(bt('b3','📺','Responsable de pistas','Tablet: todas las pistas y próximos partidos','#8e44ad',function(){entrar('tab')}));
+ d.appendChild(bt('b4','📺','Pantalla grande','Para que lo vean los jugadores','#d35400',function(){view='big';lamina=0;laminaT=Date.now();render()}));
  app.appendChild(d)}
 function org(app){
  var T=[['horario','📅 Horario'],['equipos','👥 Equipos'],['clasif','🏆 Clasificación'],['ajustes','⚙️ Ajustes']];
@@ -523,7 +588,7 @@ function horario(w){
  for(var s=0;s<P.usados;s++){var tr=h('tr',{style:s===S.slot?'outline:3px solid #2e9e5b':''},[h('th',{'class':'h'},[T3.fmt(T3.toMin(S.cfg.start)+s*S.cfg.slotMin)])]);
   S.cfg.courts.forEach(function(c){var m=S.matches.filter(function(x){return x.slot===s&&x.court===c.n})[0],td=h('td');
    if(m&&(!catSel||m.cat===catSel)){var vs=m.a==null?'Por decidir':tn(m.a)+' – '+tn(m.b);
-    td.appendChild(h('div',{'class':'cell'+(m.st==='fin'?' fin':m.st==='jug'?' jug':''),style:'border-left-color:'+catColor(m.cat)},[h('b',{},[catName(m.cat)+' · '+kindName(m)]),vs,m.st==='fin'?h('div',{'class':'ok'},[m.sa+' – '+m.sb]):null]))}
+    td.appendChild(h('div',{'class':'cell'+(m.st==='fin'?' fin':m.st==='jug'?' jug':''),style:'border-left-color:'+catColor(m.cat)},[h('b',{},[catName(m.cat)+' · '+kindName(m)]),h('span',{'class':'nom'},[vs]),m.st==='fin'?h('div',{'class':'ok'},[m.sa+' – '+m.sb]):null]))}
    tr.appendChild(td)});t.appendChild(tr)}
  g.appendChild(t);w.appendChild(g)}
 
