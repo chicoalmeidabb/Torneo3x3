@@ -152,6 +152,37 @@ input,select{padding:9px 10px;border:2px solid #c5dbe5;border-radius:10px;backgr
 .btab td{font-size:inherit;padding:1.3vh .25vw;border-top:1px solid #d5e2e8;text-align:center;line-height:1.15}
 .btab .l{text-align:left}
 .btab tr.q{background:#e5f6ea}
+.scene.port{aspect-ratio:16/10;max-width:min(1100px,calc((100vh - 130px)*1.6));background:#0f3a55}
+.port .gradas{position:absolute;inset:0}
+.port .cancha{position:absolute;left:4%;width:92%;top:12.5%;aspect-ratio:280/150;box-shadow:0 0 0 4px #1eabd1,0 8px 24px #000a}
+.port .cancha>.suelo{position:absolute;inset:0}
+.port .cancha>.suelo svg{display:block;width:100%;height:100%}
+.port .hb{width:21%;min-width:0;padding:8px 4px}
+.port .b1{left:30%;top:27%}
+.port .b3{left:70%;top:27%}
+.port .b2{left:30%;top:74%}
+.port .b4{left:70%;top:74%}
+.port .hlogo{left:50%;top:50%;width:9%;margin:-4.5% 0 0 -4.5%}
+.port .ver{position:absolute;right:12px;bottom:8px;font:italic 800 clamp(13px,1.7vw,19px) sans-serif;color:#fff;opacity:1;text-shadow:0 1px 4px #000;background:#0b2b40cc;border-radius:999px;padding:2px 12px;z-index:5}
+.port .cancha>.suelo svg.pie{display:none}
+.scene.port{margin:8px auto}
+@media(max-width:640px){
+.scene.port{aspect-ratio:150/292;max-width:420px}
+.port .cancha{left:3%;width:94%;top:6%;aspect-ratio:150/280}
+.port .cancha>.suelo .acostada{display:none}
+.port .cancha>.suelo svg.pie{display:block}
+.port .hb{width:45%}
+.port .b1{left:26%;top:31%}
+.port .b3{left:74%;top:31%}
+.port .b2{left:26%;top:69%}
+.port .b4{left:74%;top:69%}
+.port .hlogo{width:22%;margin:-11% 0 0 -11%}
+}
+.bres{background:#fff;color:#12303f;border-radius:12px;padding:1vh .6vw;min-width:0;overflow:hidden;align-self:start}
+.bres h3{margin:0 0 .6vh;color:#fff;border-radius:8px;text-align:center;padding:.6vh 0;font-size:min(1.7vw,3vh)}
+.bfila{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.5vw;align-items:center;padding:.65vh 0;border-top:1px solid #d5e2e8;font-weight:800;font-size:min(1.1vw,2.1vh);color:#b3121b;line-height:1.15}
+.bfila span:first-child{text-align:right}
+.bfila b{color:#12303f;font-size:min(1.4vw,2.6vh);white-space:nowrap}
 .bcel.none{background:#ffffff14;border-left-color:transparent}
 </style></head><body><div id="app"></div>
 <script>/*!
@@ -450,7 +481,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v1.5'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v1.6'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
@@ -533,12 +564,25 @@ function completa(){var d=document,e=d.documentElement;if(d.fullscreenElement||d
 function salirGrande(){if(document.fullscreenElement||document.webkitFullscreenElement)completa();if(luz){luz.release();luz=null}view='home';render()}
 var lamina=0,laminaT=0,T_PART=30000,T_CLAS=15000;
 function catsConRes(){return S.cfg.cats.filter(function(c){return S.matches.some(function(m){return m.cat===c.id&&m.kind==='grupo'&&m.st==='fin'})})}
-function nLaminas(){return 1+Math.ceil(catsConRes().length/3)}
+var POR_COL=14;
+function bloquesRes(){var out=[];S.cfg.cats.forEach(function(c){
+ var L=S.matches.filter(function(m){return m.cat===c.id&&m.st==='fin'}).sort(function(a,b){return b.slot-a.slot||a.court-b.court});
+ for(var i=0;i<L.length;i+=POR_COL)out.push({c:c,m:L.slice(i,i+POR_COL),sigue:i>0})});return out}
+function nResPag(){return Math.ceil(bloquesRes().length/3)}
+function nClasPag(){return Math.ceil(catsConRes().length/3)}
+function nLaminas(){return 1+nResPag()+nClasPag()}
 setInterval(function(){if(view!=='big')return;var n=nLaminas();if(Date.now()-laminaT<(lamina===0?T_PART:T_CLAS))return;laminaT=Date.now();if(n>1||lamina){lamina=(lamina+1)%n;render()}},1000);
+function listaRes(B,pag){
+ var g=h('div',{'class':'bclas'}),n=nResPag();
+ B.appendChild(h('div',{'class':'bsec'},['Resultados'+(n>1?' · '+pag+' de '+n:'')]));B.appendChild(g);
+ bloquesRes().slice((pag-1)*3,pag*3).forEach(function(b){
+  var d=h('div',{'class':'bres'},[h('h3',{style:'background:'+catColor(b.c.id)},[b.c.nombre+(b.sigue?' (sigue)':'')])]);
+  b.m.forEach(function(m){d.appendChild(h('div',{'class':'bfila'},[h('span',{},[tn(m.a)]),h('b',{},[m.sa+' – '+m.sb]),h('span',{},[tn(m.b)])]))});
+  g.appendChild(d)})}
 function tablaClas(B){
- var cs=catsConRes(),g=h('div',{'class':'bclas'});
- B.appendChild(h('div',{'class':'bsec'},['Clasificación'+(nLaminas()>2?' · '+lamina+' de '+(nLaminas()-1):'')]));B.appendChild(g);
- cs.slice((lamina-1)*3,lamina*3).forEach(function(c){var L=T3.standings(S.cfg,S.teams,S.matches,c.id);
+ var cs=catsConRes(),pag=lamina-nResPag(),g=h('div',{'class':'bclas'});
+ B.appendChild(h('div',{'class':'bsec'},['Clasificación'+(nClasPag()>1?' · '+pag+' de '+nClasPag():'')]));B.appendChild(g);
+ cs.slice((pag-1)*3,pag*3).forEach(function(c){var L=T3.standings(S.cfg,S.teams,S.matches,c.id);
   var t=h('table',{style:'font-size:min(1.5vw,'+Math.min(3.4,34/Math.max(1,L.length))+'vh)'},[h('tr',{},['#','Equipo','PJ','G','P','Dif'].map(function(x,i){return h('th',{'class':i===1?'l':''},[x])}))]);
   L.forEach(function(r,i){t.appendChild(h('tr',{'class':i<4&&S.cfg.semis>=4?'q':''},[h('td',{},[''+(i+1)]),h('td',{'class':'l'},[tn(r.id)]),h('td',{},[''+r.pj]),h('td',{},[''+r.g]),h('td',{},[''+r.p]),h('td',{},[(r.dif>0?'+':'')+r.dif])]))});
   g.appendChild(h('div',{'class':'btab'},[h('h3',{style:'background:'+catColor(c.id)},[c.nombre]),t]))})}
@@ -548,7 +592,7 @@ function grande(app){
  despierta();
  if(!S.matches.length){B.appendChild(h('div',{'class':'bsec'},['Todavía no hay partidos']));return}
  if(lamina>=nLaminas())lamina=0;
- if(lamina){tablaClas(B);return}
+ if(lamina){if(lamina<=nResPag())listaRes(B,lamina);else tablaClas(B);return}
  var cols='grid-template-columns:repeat('+S.cfg.courts.length+',minmax(0,1fr))',k=S.slot,n=nRondas();
  var filas=k<0?[[0,'Primera ronda'],[1,'Después'],[2,''],[3,'']]:[[k-1,'Resultados de la ronda anterior'],[k,'Jugando ahora'],[k+1,'Siguiente'],[k+2,'Después']];
  B.appendChild(h('div',{'class':'bhead',style:cols},S.cfg.courts.map(function(c){return h('div',{},['Pista '+c.n])})));
@@ -560,16 +604,26 @@ function grande(app){
    var fin=m.st==='fin';
    function eq(id,pts){return h('div',{},[h('span',{},[tn(id)]),fin?h('b',{},[''+pts]):null])}
    return h('div',{'class':'bcel'+(fin?' fin':sl===k?' now':''),style:'border-left-color:'+catColor(m.cat)},[h('small',{},[catName(m.cat)+' · '+kindName(m)]),eq(m.a,m.sa),eq(m.b,m.sb)])})))})}
+/* portada: pista vista desde arriba con sus dos canastas */
+function canasta(x,y){return '<g transform="translate('+x+','+y+')"><ellipse cx="0" cy="48" rx="11" ry="3.5" fill="#0006"/><path d="M0 16V47" stroke="#123a55" stroke-width="4"/><rect x="-6" y="44" width="12" height="5" rx="1.5" fill="#1eabd1"/>'+
+ '<rect x="-15" y="-4" width="30" height="21" rx="1.5" fill="#fff" stroke="#123a55" stroke-width="2"/><rect x="-6" y="5" width="12" height="9" fill="none" stroke="#c0392b" stroke-width="1.2"/>'+
+ '<path d="M-7 15L-4.5 27H4.5L7 15M-4 15L2 27M4 15L-2 27M-6 21H6" fill="none" stroke="#fff" stroke-width=".9"/><ellipse cx="0" cy="15" rx="7.5" ry="2.4" fill="none" stroke="#e8590c" stroke-width="2"/></g>'}
+function portadaSvg(){
+ var suelo=canchaSvg().replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'').replace(/<image[^>]*>(<\/image>)?/g,'');
+ return '<svg class="acostada" viewBox="0 0 280 150">'+suelo+canasta(17,50)+canasta(263,50)+'</svg>'+
+  '<svg class="pie" viewBox="0 0 150 280"><g transform="translate(150,0) rotate(90)">'+suelo+'</g>'+canasta(75,10)+canasta(75,222)+'</svg>'}
 function home(app){
- var d=h('div',{'class':'scene'});
- d.appendChild(h('div',{'class':'bgp',style:'background-image:url('+PISTA+')'}));
+ var d=h('div',{'class':'scene port'});
+ var gr=h('div',{'class':'gradas'});gr.innerHTML=crowd(160,100,13,40,7);d.appendChild(gr);
+ var pc=h('div',{'class':'cancha'}),su=h('div',{'class':'suelo'});su.innerHTML=portadaSvg();pc.appendChild(su);d.appendChild(pc);
  d.appendChild(h('div',{'class':'htit'},[S.cfg.nombre]));
- d.appendChild(h('img',{src:LOGO,'class':'hlogo',alt:'Baloncesto Badajoz'}));
+ pc.appendChild(h('img',{src:LOGO,'class':'hlogo',alt:'Baloncesto Badajoz'}));
+ d.appendChild(h('div',{'class':'ver'},['Chico Almeida']));
  function bt(cl,ic,t,sm,col,fn){return h('button',{'class':'hb '+cl,style:'background:'+col,on:{click:fn}},[h('span',{'class':'hi'},[ic]),h('b',{},[t]),h('small',{},[sm])])}
- d.appendChild(bt('b1','🗂','Organizador','Equipos, cruces, horario, clasificaciones','#1eabd1',function(){entrar('org')}));
- d.appendChild(bt('b2','📱','Árbitro de pista','Marcador del partido en el móvil','#2e9e5b',function(){view='ref';render()}));
- d.appendChild(bt('b3','📺','Responsable de pistas','Tablet: todas las pistas y próximos partidos','#8e44ad',function(){entrar('tab')}));
- d.appendChild(bt('b4','📺','Pantalla grande','Para que lo vean los jugadores','#d35400',function(){view='big';lamina=0;laminaT=Date.now();render()}));
+ pc.appendChild(bt('b1','🗂','Organizador','Equipos, cruces, horario, clasificaciones','#1eabd1',function(){entrar('org')}));
+ pc.appendChild(bt('b2','📱','Árbitro de pista','Marcador del partido en el móvil','#2e9e5b',function(){view='ref';render()}));
+ pc.appendChild(bt('b3','📺','Responsable de pistas','Tablet: todas las pistas y próximos partidos','#8e44ad',function(){entrar('tab')}));
+ pc.appendChild(bt('b4','📺','Pantalla grande','Para que lo vean los jugadores','#d35400',function(){view='big';lamina=0;laminaT=Date.now();render()}));
  app.appendChild(d)}
 function org(app){
  var T=[['horario','📅 Horario'],['equipos','👥 Equipos'],['clasif','🏆 Clasificación'],['ajustes','⚙️ Ajustes']];
