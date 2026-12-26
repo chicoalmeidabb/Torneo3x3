@@ -548,9 +548,18 @@ function siguiente(){
   T3.resolveKO(S.cfg,S.teams,S.matches);S.slot++;S.pulsa++;
   S.matches.filter(function(m){return m.slot===S.slot&&m.st==='pend'&&m.a!=null}).forEach(function(m){m.st='jug';m.sa=m.sa||0;m.sb=m.sb||0;m.ev=[];m.tReal=Date.now()});
   save();return}
- var pend=S.matches.filter(function(m){return m.slot===S.slot&&m.st!=='fin'&&m.a!=null}).length;
- if(pend&&!confirm('Hay '+pend+' partido(s) de esta ronda sin terminar. ¿Pasar a la siguiente ronda igualmente?'))return;
+ var pend=S.matches.filter(function(m){return m.slot<=S.slot&&m.st!=='fin'&&m.a!=null});
+ if(pend.length){faltan(pend);return}
  S.slot++;S.pulsa++;S.slotT=Date.now();save();parche([],{slot:1})}
+/* no se pasa de ronda con partidos sin terminar */
+function faltan(pend){
+ var M=h('div',{'class':'modal',id:'mFaltan'}),B=h('div',{'class':'box'});M.appendChild(B);
+ B.appendChild(h('h3',{},['Todavía no se puede pasar de ronda']));
+ B.appendChild(h('p',{},[pend.length===1?'Falta terminar 1 partido:':'Faltan por terminar '+pend.length+' partidos:']));
+ pend.slice().sort(function(a,b){return a.court-b.court||a.slot-b.slot}).forEach(function(m){
+  B.appendChild(h('div',{'class':'res'},[h('b',{},['Pista '+m.court]),h('span',{style:'flex:1'},[tn(m.a)+' – '+tn(m.b)])]))});
+ B.appendChild(h('button',{'class':'btn g',type:'button',style:'margin-top:12px',on:{click:function(){M.remove()}}},['Entendido']));
+ document.body.appendChild(M)}
 function reiniciar(){
  if(MODE==='sim'){if(confirm('Se borran los resultados del simulacro y se empieza otra vez. ¿Seguro?')){crearCruces();render()}return}
  if(!S.matches.length||!confirm('Se borran TODOS los resultados y la ronda actual, y se vuelve a la ronda 1. ¿Seguro?'))return;
@@ -578,7 +587,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.4'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.5'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
