@@ -578,7 +578,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.3'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.4'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
@@ -766,7 +766,7 @@ function verPista(B){
  if(fin||vivo)ov.appendChild(h('div',{'class':'sco2'},[(m.sa||0)+' – '+(m.sb||0)]));
  if(fin&&m.shoot)ov.appendChild(h('div',{'class':'lbl bot'},['empate · tiros libres']));
  if(fin)card.appendChild(h('button',{'class':'btn g',id:'bCorr',type:'button',on:{click:function(){corregir(m.id)}}},['✏️ Corregir resultado']));
- else if(vivo)card.appendChild(h('div',{'class':'info'},['Si hay un error, lo corrige el árbitro desde su teléfono.']))}
+ else if(ahora&&m.a!=null&&m.b!=null)card.appendChild(h('button',{'class':'btn g',id:'bFin',type:'button',on:{click:function(){ponerFin(m.id)}}},['✏️ Poner resultado y terminar']))}
 /* toda la competición: como la pantalla grande, con scroll por todas las horas */
 var compY=null;
 function competi(app){
@@ -1066,6 +1066,29 @@ function corregir(id){
   if(sa!==sb){fin(sa,sb,sa>sb?'a':'b');return}
   extra.appendChild(h('p',{},['Empate. ¿Quién ganó en tiros libres?']));
   ['a','b'].forEach(function(l){extra.appendChild(h('button',{'class':'btn',style:'width:100%;margin:4px 0',on:{click:function(){fin(sa,sb,l)}}},[tn(m[l])]))})}}},['Guardar']),
+  h('button',{'class':'btn o',on:{click:function(){M.remove()}}},['Cancelar'])]));
+ document.body.appendChild(M)}
+/* terminar un partido en juego desde «Toda la competición» (responsable de pistas) */
+function ponerFin(id){
+ function actual(){return S.matches.filter(function(x){return x.id===id})[0]}
+ var m=actual();if(!m||m.st==='fin'||m.a==null||m.b==null)return;
+ var va=m.sa||0,vb=m.sb||0;
+ var M=h('div',{'class':'modal'}),B=h('div',{'class':'box'});M.appendChild(B);
+ B.appendChild(h('h3',{},['✏️ Poner resultado y terminar']));B.appendChild(h('div',{'class':'muted'},[catName(m.cat)+' · '+kindName(m)+' · Pista '+m.court]));
+ function campo(eq,v){var i=h('input',{type:'number',min:0,max:99,value:v,inputmode:'numeric',style:'width:90px;font-size:26px;text-align:center;padding:8px'});B.appendChild(h('label',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-weight:700'},[h('span',{},[tn(eq)]),i]));return i}
+ var ia=campo(m.a,va),ib=campo(m.b,vb),extra=h('div',{},[]);B.appendChild(extra);
+ function aviso(t){extra.innerHTML='';extra.appendChild(h('b',{style:'color:#c0392b'},[t]))}
+ function fin(sa,sb,g){
+  var x=actual();
+  if(!x||x.st==='fin'){M.remove();render();alert('Este partido ya lo ha terminado el árbitro.');return}
+  if((x.sa||0)!==va||(x.sb||0)!==vb){va=x.sa||0;vb=x.sb||0;ia.value=va;ib.value=vb;aviso('El árbitro ha cambiado el marcador. Míralo y pulsa otra vez Terminar.');return}
+  M.remove();x.sa=sa;x.sb=sb;x.shoot=sa===sb?1:0;if(!x.tReal)x.tReal=Date.now();terminar(x,g);render()}
+ B.appendChild(h('div',{'class':'row',style:'margin-top:10px'},[h('button',{'class':'btn g',id:'bFinOk',on:{click:function(){
+  var sa=parseInt(ia.value,10),sb=parseInt(ib.value,10);extra.innerHTML='';
+  if(!(sa>=0&&sb>=0)){aviso('Escribe los dos marcadores');return}
+  if(sa!==sb){fin(sa,sb,sa>sb?'a':'b');return}
+  extra.appendChild(h('p',{},['Empate. ¿Quién ganó en tiros libres?']));
+  ['a','b'].forEach(function(l){extra.appendChild(h('button',{'class':'btn',style:'width:100%;margin:4px 0',on:{click:function(){fin(sa,sb,l)}}},[tn(m[l])]))})}}},['Terminar partido']),
   h('button',{'class':'btn o',on:{click:function(){M.remove()}}},['Cancelar'])]));
  document.body.appendChild(M)}
 function lista(done){
