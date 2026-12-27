@@ -555,22 +555,51 @@ function save(){try{localStorage.setItem(keyM(),JSON.stringify(S))}catch(e){}
  if(MODE==='real'&&view==='org')pushDeb()}
 function pushDeb(){estado='Guardando…';clearTimeout(pushT);pushT=setTimeout(pushAll,700)}
 function nube(action,body){body=body||{};body.action=action;return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
-function pushAll(){lastWrite=Date.now();return nube('torneoGuardar',{data:S}).then(function(r){if(r.ok){ver=r.ver;estado='✔ Guardado en la nube'}else estado='⚠ No se guardó: '+(r.error||'');pintaEstado()}).catch(function(){estado='⚠ Sin conexión: no se ha guardado';pintaEstado()})}
+function pushAll(){lastWrite=Date.now();borraPend();return nube('torneoGuardar',{data:S}).then(function(r){if(r.ok){ver=r.ver;escrituras++;verMax=Number(r.ver)||0;estado='✔ Guardado en la nube'}else estado='⚠ No se guardó: '+(r.error||'');pintaEstado()}).catch(function(){estado='⚠ Sin conexión: no se ha guardado';pintaEstado()})}
 function pintaEstado(){var e=$('est');if(e)e.textContent=estado}
+/* 2.9: cola de envío. Los puntos salen de uno en uno y en orden; lo que llega de la nube no pisa lo que aún no se ha enviado. */
+var PEND={},PEXTRA=null,VUELO=null,escrituras=0,verMax=0,reT=null;
+function hayPend(){return !!(VUELO||PEXTRA||Object.keys(PEND).length)}
+function guardaPend(){try{if(!hayPend()){localStorage.removeItem('t3x3pend');return}
+ var P={},X=null;[VUELO,{p:PEND,x:PEXTRA}].forEach(function(q){if(!q)return;for(var k in q.p)P[k]=q.p[k];if(q.x)X=q.x});
+ localStorage.setItem('t3x3pend',JSON.stringify({t:Date.now(),p:P,x:X}))}catch(e){}}
+function cargaPend(){try{var q=JSON.parse(localStorage.getItem('t3x3pend'));if(q&&Date.now()-q.t<1200000){PEND=q.p||{};PEXTRA=q.x||null;setTimeout(envia,500)}else localStorage.removeItem('t3x3pend')}catch(e){}}
+function borraPend(){PEND={};PEXTRA=null;try{localStorage.removeItem('t3x3pend')}catch(e){}}
+function encima(d){[VUELO,{p:PEND,x:PEXTRA}].forEach(function(q){if(!q)return;
+ (d.matches||[]).forEach(function(m){var c=q.p[m.id];if(c)for(var k in c)m[k]=c[k]});
+ if(q.x){d.slot=q.x.slot;d.slotT=q.x.slotT;d.pulsa=q.x.pulsa}})}
 function parche(ids,extra){
  if(MODE!=='real')return;lastWrite=Date.now();
- var F=['st','sa','sb','ev','tReal','ganador','shoot','tEnd','a','b'],P=[];
- S.matches.forEach(function(m){if(ids.indexOf(m.id)>=0||(extra&&extra.ko&&m.kind!=='grupo')){var c={};F.forEach(function(k){c[k]=m[k]===undefined?null:m[k]});P.push({id:m.id,campos:c})}});
- var body={parche:{partidos:P}};if(extra&&extra.slot!==undefined){body.parche.slot=S.slot;body.parche.slotT=S.slotT;body.parche.pulsa=S.pulsa}
- nube('torneoParche',body).then(function(r){if(r.ok){ver=r.ver;estado='✔ Enviado'}else estado='⚠ No se envió';pintaEstado()}).catch(function(){estado='⚠ Sin conexión: se reintentará al pulsar de nuevo';pintaEstado()})}
+ var F=['st','sa','sb','ev','tReal','ganador','shoot','tEnd','a','b'];
+ S.matches.forEach(function(m){if(ids.indexOf(m.id)>=0||(extra&&extra.ko&&m.kind!=='grupo')){var c={};F.forEach(function(k){c[k]=m[k]===undefined?null:(k==='ev'&&m[k]?m[k].slice():m[k])});PEND[m.id]=c}});
+ if(extra&&extra.slot!==undefined)PEXTRA={slot:S.slot,slotT:S.slotT,pulsa:S.pulsa};
+ guardaPend();envia()}
+function envia(){
+ if(VUELO||MODE!=='real'||!hayPend())return;clearTimeout(reT);
+ VUELO={p:PEND,x:PEXTRA};PEND={};PEXTRA=null;
+ var body={parche:{partidos:Object.keys(VUELO.p).map(function(id){return {id:id,campos:VUELO.p[id]}})}};
+ if(VUELO.x){body.parche.slot=VUELO.x.slot;body.parche.slotT=VUELO.x.slotT;body.parche.pulsa=VUELO.x.pulsa}
+ estado='Enviando…';pintaEstado();
+ var hecho=false,tope=setTimeout(function(){fin(null)},30000);
+ function fin(r){if(hecho)return;hecho=true;clearTimeout(tope);var q=VUELO;VUELO=null;
+  if(r&&r.ok){escrituras++;verMax=Math.max(verMax,Number(r.ver)||0);ver='';lastWrite=Date.now()}
+  else if(!(r&&r.error==='No hay torneo guardado')){
+   for(var k in q.p)if(!PEND[k])PEND[k]=q.p[k];if(!PEXTRA)PEXTRA=q.x;
+   estado='⚠ Pendiente de enviar: se reintenta solo';pintaEstado();guardaPend();reT=setTimeout(envia,4000);return}
+  estado=r.ok?'✔ Enviado':'⚠ No se envió';guardaPend();pintaEstado();envia()}
+ nube('torneoParche',body).then(fin,function(){fin(null)})}
 function traer(forzar){
  if(MODE!=='real')return;
+ var e0=escrituras;
  fetch(API+'?action=torneoLeer&ver='+encodeURIComponent(forzar?'':ver)).then(function(r){return r.json()}).then(function(r){
   if(!r.ok||r.igual)return;
   if(!forzar&&Date.now()-lastWrite<3500)return;
-  ver=r.ver;if(r.data){var d=r.data;if(!d.slotT)d.slotT=0;S=d;try{localStorage.setItem(keyM(),JSON.stringify(S))}catch(e){}}
-  estado='✔ Conectado';if(!document.querySelector('.modal')&&view!=='home')render()}).catch(function(){estado='⚠ Sin conexión';pintaEstado()})}
-function init(){S=load()||nuevoS();if(S.slotT===undefined)S.slotT=0}
+  /* lectura pedida antes de un envío, o más vieja que otra ya recibida: no vale */
+  if(e0!==escrituras||(Number(r.ver)||0)<verMax)return;
+  if(document.querySelector('.modal'))return;
+  ver=r.ver;verMax=Number(r.ver)||0;if(r.data){var d=r.data;if(!d.slotT)d.slotT=0;encima(d);S=d;try{localStorage.setItem(keyM(),JSON.stringify(S))}catch(e){}}
+  if(!hayPend())estado='✔ Conectado';if(view!=='home')render()}).catch(function(){if(!hayPend()){estado='⚠ Sin conexión';pintaEstado()}})}
+function init(){S=load()||nuevoS();if(S.slotT===undefined)S.slotT=0;cargaPend()}
 function $(id){return document.getElementById(id)}
 function h(tag,at,kids){var e=document.createElement(tag);at=at||{};for(var k in at){if(at[k]==null)continue;if(k==='on'){for(var ev in at.on)e['on'+ev]=at.on[ev]}else if(k==='html')e.innerHTML=at[k];else if(k==='value')e.value=at[k];else e.setAttribute(k,at[k])}
  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
@@ -663,7 +692,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.8'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.9'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
@@ -1000,7 +1029,7 @@ function cambiarPista(id){
    return P}
   if(MODE!=='real'){aplicar();fin();return}
   fetch(API+'?action=torneoLeer&ver=').then(function(r){return r.json()}).then(function(r){
-   if(!r.ok||!r.data)throw 0;ver=r.ver;var d=r.data;if(!d.slotT)d.slotT=0;S=d;
+   if(!r.ok||!r.data)throw 0;ver=r.ver;var d=r.data;if(!d.slotT)d.slotT=0;encima(d);S=d;
    var P=aplicar();if(!P){fin();return}
    lastWrite=Date.now();
    return nube('torneoParche',{parche:{partidos:P}}).then(function(q){if(!q.ok)throw 0;ver=q.ver;estado='✔ Pista cambiada';fin()})
