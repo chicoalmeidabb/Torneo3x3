@@ -692,7 +692,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.11'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.12'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
@@ -1069,7 +1069,7 @@ function equipos(w){
   w.appendChild(card)})}
 
 function editTeam(id){
- var t=id?S.teams.filter(function(x){return x.id===id})[0]:{id:'t'+Date.now(),cat:S.cfg.cats[0].id,nombre:'',color:'',jugadores:[],localidad:'',telefono:'',email:''};
+ var t=id?JSON.parse(JSON.stringify(S.teams.filter(function(x){return x.id===id})[0])):{id:'t'+Date.now(),cat:S.cfg.cats[0].id,nombre:'',color:'',jugadores:[],localidad:'',telefono:'',email:''};
  var j=[];for(var i=0;i<S.cfg.jugadores;i++)j.push(t.jugadores[i]||{nombre:'',club:''});
  var M=h('div',{'class':'modal'}),B=h('div',{'class':'box'});M.appendChild(B);
  function f(l,v,k){var i=h('input',{value:v||''});i.oninput=function(){t[k]=this.value};return h('label',{'class':'f'},[l,i])}
@@ -1080,7 +1080,7 @@ function editTeam(id){
  j.forEach(function(p,i){var a=h('input',{value:p.nombre,placeholder:'Nombre y apellidos'}),c=h('input',{value:p.club,placeholder:'Club de procedencia'});a.oninput=function(){p.nombre=this.value};c.oninput=function(){p.club=this.value};
   B.appendChild(h('div',{'class':'row'},[h('b',{},['Jugador '+(i+1)+(i===0?' (capitán)':'')]),a,c]))});
  B.appendChild(f('Localidad',t.localidad,'localidad'));B.appendChild(f('Teléfono del responsable',t.telefono,'telefono'));B.appendChild(f('Correo electrónico',t.email,'email'));
- var r=h('div',{'class':'row'},[h('button',{'class':'btn',on:{click:function(){if(!t.nombre.trim()){alert('Pon el nombre del equipo');return}t.jugadores=j;if(!id)S.teams.push(t);save();M.remove();render()}}},['Guardar']),
+ var r=h('div',{'class':'row'},[h('button',{'class':'btn',on:{click:function(){if(!t.nombre.trim()){alert('Pon el nombre del equipo');return}t.jugadores=j;if(!id)S.teams.push(t);else S.teams=S.teams.map(function(x){return x.id===id?t:x});save();M.remove();render()}}},['Guardar']),
   h('button',{'class':'btn o',on:{click:function(){M.remove()}}},['Cancelar'])]);
  if(id)r.appendChild(h('button',{'class':'btn r',on:{click:function(){if(!confirm('¿Borrar este equipo?'))return;S.teams=S.teams.filter(function(x){return x.id!==id});save();M.remove();render()}}},['Borrar']));
  B.appendChild(r);document.body.appendChild(M)}
