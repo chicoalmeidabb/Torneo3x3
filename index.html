@@ -692,7 +692,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.10'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.11'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
@@ -820,7 +820,7 @@ function despierta(){if(view==='big'&&!luz&&navigator.wakeLock&&!document.hidden
 document.addEventListener('visibilitychange',despierta);
 function completa(){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e)}}
 function salirGrande(){if(document.fullscreenElement||document.webkitFullscreenElement)completa();if(luz){luz.release();luz=null}view='home';render()}
-var lamina=0,laminaT=0,T_PART=30000,T_CLAS=15000;
+var lamina=0,laminaT=0,T_PART=15000,T_CLAS=15000;
 function catsConRes(){return S.cfg.cats.filter(function(c){return S.matches.some(function(m){return m.cat===c.id&&m.kind==='grupo'&&m.st==='fin'})})}
 var POR_COL=14;
 function bloquesRes(){var out=[];S.cfg.cats.forEach(function(c){
