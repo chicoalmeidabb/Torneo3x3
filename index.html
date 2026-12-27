@@ -692,7 +692,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.9'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.10'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
@@ -1196,10 +1196,10 @@ function ref(app){
  w.appendChild(h('div',{'class':'card sel'},[h('b',{},['Toca tu pista']),h('div',{'class':'pistas'},S.cfg.courts.map(function(c){return h('button',{'class':'btn'+(pista===c.n?'':' o'),on:{click:function(){pista=c.n;render()}}},[''+c.n])}))]));
  var q=T3.courtQueue(S.matches,pista),m=q[0];
  if(!m){w.appendChild(h('div',{'class':'card mt'},[h('h2',{},['No quedan partidos en la pista '+pista+' 🎉'])]));return}
- var c=h('div',{'class':'card mt'+(m.st==='jug'&&m.a!=null&&!(MODE==='real'&&m.slot>S.slot)?' rcg':'')});w.appendChild(c);
+ var c=h('div',{'class':'card mt'+(m.st==='jug'&&m.a!=null&&!(m.slot>S.slot)?' rcg':'')});w.appendChild(c);
  c.appendChild(h('div',{'class':'muted rinfo'},[catName(m.cat)+' · '+kindName(m)+' · '+T3.fmt(startOf(m))+' · Pista '+m.court]));
  if(m.a==null){c.appendChild(h('h3',{},['Este partido aún no tiene equipos. Esperando a que acaben los anteriores.']))}
- else if(MODE==='real'&&m.slot>S.slot){c.appendChild(h('h3',{},['Todavía no toca. Espera a que el responsable empiece la ronda.']));c.appendChild(h('div',{'class':'eq'},[tn(m.a)+' – '+tn(m.b)]))}
+ else if(m.slot>S.slot){c.appendChild(h('h3',{},['Todavía no toca. Espera a que el responsable empiece la ronda.']));c.appendChild(h('div',{'class':'eq'},[tn(m.a)+' – '+tn(m.b)]))}
  else if(m.st==='pend'){c.appendChild(h('div',{'class':'eq'},[tn(m.a)]));c.appendChild(h('div',{},['contra']));c.appendChild(h('div',{'class':'eq'},[tn(m.b)]));
   c.appendChild(h('button',{'class':'btn g',style:'width:100%;margin-top:12px;padding:20px;font-size:22px',on:{click:function(){m.st='jug';m.tReal=Date.now();m.sa=0;m.sb=0;m.ev=[];save();parche([m.id]);render()}}},['▶ Empezar partido']))}
  else{
