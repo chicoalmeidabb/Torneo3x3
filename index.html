@@ -692,7 +692,7 @@ function instalar(){
  f.appendChild(c);f.onclick=function(e){if(e.target===f)f.remove()};document.body.appendChild(f)}
 function top(){
  var A=h('div',{});
- var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.13'])]),h('span',{style:'flex:1'},[])]);
+ var b=h('div',{'class':'top'},[h('img',{src:LOGO,'class':'lg',alt:'Baloncesto Badajoz'}),h('h1',{},[S.cfg.nombre,h('span',{'class':'vb'},['v2.14'])]),h('span',{style:'flex:1'},[])]);
  if(view!=='home')b.appendChild(h('button',{'class':'btn o s',on:{click:function(){view='home';render()}}},['Inicio']));
  if(view==='home'&&!instalada())b.appendChild(h('button',{'class':'inst',id:'bInst',type:'button',on:{click:instalar}},[h('span',{'class':'fl'},['⬇']),' Instalar']));
  A.appendChild(b);
@@ -1060,7 +1060,7 @@ function equipos(w){
    h('button',{'class':'btn g',on:{click:function(){if(S.matches.some(function(m){return m.st!=='pend'})&&!confirm('Esto borra los resultados y vuelve a hacer los cruces. ¿Seguro?'))return;crearCruces();tab='horario';render()}}},['🔀 Crear cruces y horario']),
    h('button',{'class':'btn o',on:{click:function(){editTeam(null)}}},['+ Añadir equipo']),
    h('button',{'class':'btn o',on:{click:function(){var n=prompt('¿Cuántos equipos por categoría? (nombres inventados)','10');if(!n)return;n=Math.max(2,Math.min(30,+n||10));if(S.teams.length&&!confirm('Se sustituyen los equipos actuales por equipos inventados. ¿Seguro?'))return;crearPrueba(n);render()}}},['🧪 Equipos de prueba']),
-   h('button',{'class':'btn',style:'background:#8e44ad',on:{click:importar}},['📥 Importar Excel']),
+   h('button',{'class':'btn',style:'background:#8e44ad',on:{click:claveImportar}},['📥 Importar Excel']),
    MODE==='real'?h('button',{'class':'btn o',on:{click:entrarSim}},['🧪 Simulacro']):null])]));
  S.cfg.cats.forEach(function(c){var L=S.teams.filter(function(t){return t.cat===c.id});
   var card=h('div',{'class':'card'});
@@ -1157,6 +1157,19 @@ function catDe(cat,gen){var c=norm(cat),g=norm(gen),base=c.indexOf('benjam')===0
  var id=base==='mini'?'mini':base;var pre={mini:'mini',inf:'inf',cad:'cad',abs:'abs'}[base];
  var f=pre+(gg==='f'?'f':'m');return S.cfg.cats.filter(function(k){return k.id===f})[0]?f:null}
 function fechaXl(v){var n=parseFloat(v);if(isNaN(n))return null;return new Date(Math.round((n-25569)*86400000))}
+/* 2.14: para importar hace falta una clave; la comprueba el script de Google (pestaña ClaveTorneo) */
+function claveImportar(){
+ function aviso(txt,boton){var M=h('div',{'class':'modal',id:'mClave'}),B=h('div',{'class':'box'});M.appendChild(B);B.appendChild(h('h3',{},[txt]));
+  var r=h('div',{'class':'row'},[]);if(boton)r.appendChild(boton(M));r.appendChild(h('button',{'class':'btn o',type:'button',on:{click:function(){M.remove()}}},[boton?'Cancelar':'Entendido']));B.appendChild(r);document.body.appendChild(M);return M}
+ dialogo('Clave para importar',['Clave'],'Comprobar',function(v){
+  if(!v[0])return 'Escribe la clave';
+  setTimeout(function(){var esp=aviso('Comprobando la clave…');
+   nube('torneoClaveImp',{clave:v[0]}).then(function(r){esp.remove();
+    if(r.ok)aviso('✔ Clave correcta',function(M){return h('button',{'class':'btn g',type:'button',on:{click:function(){M.remove();importar()}}},['📂 Elegir el Excel'])});
+    else if(r.error==='sinclave')aviso('Todavía no hay clave. Escríbela en la pestaña ClaveTorneo de la hoja de Google.');
+    else if(r.error==='mala')aviso('Clave incorrecta');
+    else aviso('No se ha podido comprobar la clave. Falta actualizar el script de Google.')},
+   function(){esp.remove();aviso('Sin conexión: no se puede comprobar la clave.')})},0)})}
 function importar(){
  var inp=document.createElement('input');inp.type='file';inp.accept='.xlsx';
  inp.onchange=function(){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){
