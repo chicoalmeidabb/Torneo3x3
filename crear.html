@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crear club · Torneo 3x3</title><link rel="icon" href="icon-192.png">
+<style>
+body{margin:0;min-height:100vh;background:#0d1b3e;color:#fff;font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:flex-start;font-size:18px}
+main{width:min(92vw,560px);padding:20px 0 60px}h1{text-align:center;font-size:1.6rem}
+label{display:block;margin:14px 0 6px;font-weight:700}
+input[type=text],input[type=password],input[type=file],input[type=date]{width:100%;box-sizing:border-box;font-size:1.2rem;padding:12px;border-radius:12px;border:0;background:#fff;color:#000}
+button,.btn{display:block;width:100%;box-sizing:border-box;margin-top:14px;font-size:1.2rem;font-weight:700;padding:14px;border:0;border-radius:12px;background:#f57c00;color:#fff;text-align:center;text-decoration:none}
+.btn{background:#2e9e5b}button:disabled{opacity:.5}
+#msg{margin-top:14px;font-size:1.15rem;text-align:center}
+details{background:#16295a;border-radius:12px;padding:12px;margin-top:14px}summary{font-weight:700;cursor:pointer}li{margin-bottom:8px}
+a{color:#8fd8ff}#pre{display:block;width:110px;height:110px;object-fit:contain;background:#fff;border-radius:16px;margin:10px auto 0}#pre[hidden]{display:none}
+footer{position:fixed;right:10px;bottom:8px;font-size:.8rem;opacity:.7}
+</style></head><body><main>
+<h1>Crear club · Torneo 3x3</h1>
+<details><summary>❓ Ayuda para ti (cómo funciona todo)</summary>
+<p><b>Las claves</b></p><ul>
+<li><b>Clave maestra:</b> solo tuya. Sirve para crear clubes y para cambiar la clave de importar de BB.</li>
+<li><b>Clave de cada club:</b> la que le das al club para importar su Excel. La pones aquí al crearlo.</li>
+<li><b>Clave de importar de BB:</b> se cambia en <a href="clave.html">clave.html</a>.</li></ul>
+<p><b>Crear un club</b></p><ul>
+<li>Rellena los datos, elige el escudo y pulsa «Crear».</li>
+<li>Descarga los 4 ficheros con los botones verdes.</li>
+<li>Súbelos al repositorio <b>Torneo3x3</b> de GitHub, sin cambiarles el nombre.</li>
+<li>Manda al club <b>el enlace</b> (no los ficheros) y su clave.</li></ul>
+<p><b>Cuando acaba el torneo</b></p><ul>
+<li>Pasado el <b>último día</b> que pusiste, su aplicación deja de funcionar sola.</li>
+<li>Para cerrarla antes: tu clave maestra, el nombre del club y «Cerrar ya el club».</li>
+<li>Para volver a abrirla: créalo otra vez con una fecha nueva.</li>
+<li>Tu torneo de BB no cambia nunca.</li></ul>
+<p><b>Cambiar algo de un club</b></p><ul>
+<li>Créalo otra vez con <b>el mismo nombre</b>. Se conservan sus equipos y resultados.</li>
+<li>Si solo cambias la clave o la fecha, no hace falta subir nada. Si cambias el nombre del torneo o el escudo, sube los 4 ficheros otra vez.</li></ul>
+<p><b>Cosas que conviene saber</b></p><ul>
+<li>Cada club guarda su torneo aparte: en tu hoja sale una pestaña «Torneo3x3_nombre». El de BB no se toca.</li>
+<li>Sus datos (también nombres de menores) quedan en tu Drive: tú respondes de ellos.</li>
+<li>Mejoras de la app: subes el index.html nuevo y les llega a todos.</li>
+<li>Organizador y Responsable están ahora sin clave. Quien conozca tu enlace de BB puede entrar: conviene volver a ponerla antes de prestar la aplicación.</li></ul>
+</details>
+<form id="f" autocomplete="off">
+<label for="m">Tu clave maestra</label><input id="m" type="password" autocapitalize="off">
+<label for="n">Nombre del club</label><input id="n" type="text" maxlength="60" placeholder="Ejemplo: C.B. Las Palmeras">
+<label for="t">Nombre del torneo</label><input id="t" type="text" maxlength="60" placeholder="Ejemplo: 3x3 de Primavera">
+<label for="c">Clave de ese club (para importar)</label><input id="c" type="text" autocapitalize="off" maxlength="30">
+<label for="e">Escudo (una foto o imagen)</label><input id="e" type="file" accept="image/*"><img id="pre" alt="" hidden>
+<label for="h">Último día que funciona</label><input id="h" type="date">
+<button id="b" type="submit">Crear</button>
+<button id="x" type="button" style="background:#c0392b">Cerrar ya el club escrito arriba</button>
+</form>
+<div id="msg"></div><div id="res"></div>
+</main><footer>Chico Almeida</footer>
+<script>
+var API='https://script.google.com/macros/s/AKfycbwD3ErVsz7tg2oEy5-IsHen_tT5K-ayr3jUX_jEcwR0zQ-T0ucWKf1XtZtFUpsU0j0ElQ/exec',$=function(i){return document.getElementById(i)},img=null;
+$('e').onchange=function(){var f=this.files[0];if(!f)return;var i=new Image();i.onload=function(){img=i;$('pre').src=cuadro(200).toDataURL('image/png');$('pre').hidden=false};i.onerror=function(){img=null;$('msg').textContent='Esa imagen no se puede abrir.'};i.src=URL.createObjectURL(f)};
+function cuadro(n,fondo){var c=document.createElement('canvas');c.width=c.height=n;var g=c.getContext('2d');if(fondo){g.fillStyle=fondo;g.fillRect(0,0,n,n)}
+ var m=fondo?n*.84:n,k=Math.min(m/img.width,m/img.height),w=img.width*k,h=img.height*k;g.drawImage(img,(n-w)/2,(n-h)/2,w,h);return c}
+function codigo(x){return x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30).replace(/-+$/,'')}
+function esc(x){return x.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pagina(CL){
+ var j=JSON.stringify(CL).replace(/</g,'\\u003c');
+ return '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'+
+ '<title>'+esc(CL.torneo+' · '+CL.nombre)+'</title><link rel="manifest" href="'+CL.id+'.webmanifest"><link rel="icon" href="'+CL.id+'-192.png">\n'+
+ '</head><body style="font-family:system-ui;background:#0f2a3a;color:#fff;text-align:center;padding-top:40vh">Cargando…\n<script>\n'+
+ 'var C='+j+';\n'+
+ "fetch('./index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){\n"+
+ " var cab='<head><script>window.CLUB='+JSON.stringify(C).replace(/</g,'\\\\u003c')+'<\\/script>';\n"+
+ " var ti=document.title.replace(/&/g,'&amp;').replace(/</g,'&lt;');\n"+
+ " t=t.replace('<head>',function(){return cab})\n"+
+ "  .replace(/<title>[^<]*<\\/title>/,function(){return '<title>'+ti+'</title>'})\n"+
+ "  .replace(/(apple-mobile-web-app-title\" content=\")[^\"]*/,function(a,b){return b+C.nombre.replace(/[\"<&]/g,'')})\n"+
+ "  .replace(/href=\"manifest.webmanifest\"/,'href=\"'+C.id+'.webmanifest\"')\n"+
+ "  .replace(/href=\"icon-(192|512).png\"/g,function(a,n){return 'href=\"'+C.id+'-'+n+'.png\"'});\n"+
+ " document.open();document.write(t);document.close()})\n"+
+ ".catch(function(){document.body.textContent='No se ha podido cargar. Comprueba internet y vuelve a abrir.'});\n"+
+ '<\/script></body></html>\n'}
+function manifiesto(CL){var id=CL.id;return JSON.stringify({name:CL.torneo+' · '+CL.nombre,short_name:CL.nombre.slice(0,20),id:'./'+id+'.html',start_url:'./'+id+'.html',scope:'./'+id+'.html',display:'standalone',background_color:'#0f2a3a',theme_color:'#0f2a3a',lang:'es',icons:[192,512].map(function(n){return{src:id+'-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any'}})},null,1)}
+function boton(nombre,blob){var a=document.createElement('a');a.className='btn';a.href=URL.createObjectURL(blob);a.download=nombre;a.textContent='⬇ '+nombre;$('res').appendChild(a)}
+function png(n){return new Promise(function(ok){cuadro(n,'#ffffff').toBlob(ok,'image/png')})}
+$('f').onsubmit=function(ev){
+ ev.preventDefault();var t=$('msg'),m=$('m').value.trim(),n=$('n').value.trim(),to=$('t').value.trim(),c=$('c').value.trim(),h=$('h').value,id=codigo(n);
+ $('res').innerHTML='';
+ if(!m||!n||!to||!c||!h||!img){t.textContent='Rellena todo y elige el escudo.';return}
+ if(id.length<2||/^(index|clave|crear|sw|icon|manifest)$/.test(id)||/^(bb|bb-baloncesto-badajoz|baloncesto-badajoz)$/.test(id)){t.textContent='Ese nombre de club no vale. Escríbelo de otra forma.';return}
+ $('b').disabled=true;t.textContent='Creando…';
+ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'torneoClubCrear',maestra:m,id:id,nombre:n,torneo:to,clave:c,hasta:h})})
+ .then(function(r){return r.json()}).then(function(r){
+  if(!r.ok){t.textContent={sinmaestra:'Antes tienes que poner tu clave maestra en clave.html.',mala:'La clave maestra no es correcta.',datos:'Falta algún dato.'}[r.error]||'No se ha podido crear. Falta actualizar el script de Google.';return}
+  var CL={id:id,nombre:n,torneo:to,escudo:cuadro(200).toDataURL('image/png')};
+  return Promise.all([png(192),png(512)]).then(function(I){
+   var link='https://chicoalmeidabb.github.io/Torneo3x3/'+id+'.html';
+   t.innerHTML='✔ '+(r.nuevo?'Club creado':'Club actualizado')+'. Descarga los 4 ficheros, súbelos a Torneo3x3 y manda este enlace:<br><a href="'+link+'">'+link+'</a>';
+   boton(id+'.html',new Blob([pagina(CL)],{type:'text/html'}));
+   boton(id+'.webmanifest',new Blob([manifiesto(CL)],{type:'application/manifest+json'}));
+   boton(id+'-192.png',I[0]);boton(id+'-512.png',I[1])})
+ }).catch(function(){t.textContent='No se ha podido conectar con el script de Google.'})
+ .then(function(){$('b').disabled=false});
+};
+$('x').onclick=function(){
+ var t=$('msg'),m=$('m').value.trim(),n=$('n').value.trim(),id=codigo(n);$('res').innerHTML='';
+ if(!m||!n){t.textContent='Escribe tu clave maestra y el nombre del club.';return}
+ if(!confirm('El club «'+n+'» ya no podrá usar la aplicación. ¿Seguro?'))return;
+ t.textContent='Cerrando…';
+ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'torneoClubCerrar',maestra:m,id:id})})
+ .then(function(r){return r.json()}).then(function(r){t.textContent=r.ok?'✔ Club cerrado. Su enlace ya no sirve.':({mala:'La clave maestra no es correcta.',noclub:'No hay ningún club con ese nombre.'}[r.error]||'No se ha podido cerrar.')})
+ .catch(function(){t.textContent='No se ha podido conectar con el script de Google.'})};
+</script></body></html>
